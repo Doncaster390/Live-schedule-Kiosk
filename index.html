@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Connect schedule display</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;background:#f1f5f9;color:#0f172a;font:16px/1.5 Arial,Helvetica,sans-serif}.panel{max-width:640px;margin:8vh auto;padding:28px;border:1px solid #cbd5e1;border-radius:16px;background:#fff;box-shadow:0 8px 24px #0f172a12}h1{margin-top:0;font-size:26px}.muted{color:#64748b}label{display:block;margin:22px 0 6px;font-weight:700}input{width:100%;padding:12px;border:1px solid #94a3b8;border-radius:8px;font:inherit}button,.link{display:inline-block;margin-top:14px;padding:11px 15px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}.links{display:grid;gap:8px;margin-top:22px}.links[hidden]{display:none}.links a{margin:0}.error{min-height:24px;color:#b91c1c}code{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main class="panel">
+  <h1>Connect the live schedule</h1>
+  <p class="muted">Enter the HTTPS backend API base URL from your dashboard to create links for the live displays. The URL is not a credential.</p>
+  <form id="connectForm">
+    <label for="apiUrl">Backend API base URL</label>
+    <input id="apiUrl" name="apiUrl" type="url" placeholder="https://your-backend.example.com" autocomplete="url" required>
+    <p id="error" class="error" role="alert"></p>
+    <button type="submit">Show display links</button>
+  </form>
+  <nav id="displayLinks" class="links" aria-label="Schedule displays" hidden>
+    <a id="resourceLink" class="link">Open resource display</a>
+    <a id="dcLink" class="link">Open DC card view</a>
+    <a id="cdcLink" class="link">Open CDC card view</a>
+  </nav>
+</main>
+<script src="shared_schedule.js"></script>
+<script>
+const form=document.getElementById('connectForm');
+const input=document.getElementById('apiUrl');
+const error=document.getElementById('error');
+const links=document.getElementById('displayLinks');
+
+function displayUrl(page,team,api){
+  const url=new URL(page,location.href);
+  url.searchParams.set('api',api);
+  if(team)url.searchParams.set('team',team);
+  return url.href;
+}
+
+form.addEventListener('submit',event=>{
+  event.preventDefault();
+  error.textContent='';
+  links.hidden=true;
+  try{
+    const api=SharedSchedule.backendApiBaseUrl(input.value);
+    if(!api)throw Error('Enter the backend API base URL.');
+    document.getElementById('resourceLink').href=displayUrl('index_display.html','',api);
+    document.getElementById('dcLink').href=displayUrl('card_view.html','DC',api);
+    document.getElementById('cdcLink').href=displayUrl('card_view.html','CDC',api);
+    links.hidden=false;
+  }catch(err){
+    error.textContent=err.message;
+  }
+});
+
+const apiParam=new URLSearchParams(location.search).get('api');
+if(apiParam){
+  input.value=apiParam;
+  form.requestSubmit();
+}
+</script>
+</body>
+</html>
