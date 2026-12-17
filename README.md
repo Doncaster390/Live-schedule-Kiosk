@@ -5,8 +5,9 @@ schedule client. The application dashboard and its source repository remain
 private.
 
 The pages read schedules from the configured backend's public read endpoints.
-Open the display links from the signed-in dashboard so each display receives
-the backend API URL:
+Open the site homepage and enter the backend API base URL from the signed-in
+dashboard to create live display links. You can also open links from the
+dashboard directly; each link must include the backend API URL:
 
 - `card_view.html?team=DC&api=<backend-api-base>`
 - `card_view.html?team=CDC&api=<backend-api-base>`
